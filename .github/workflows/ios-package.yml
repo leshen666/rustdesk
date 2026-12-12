@@ -6,6 +6,9 @@ on:
       upload-artifact:
         type: boolean
         default: true
+      use-cache:
+        type: boolean
+        default: true
 
 env:
   FLUTTER_VERSION: "3.24.5"
@@ -17,7 +20,7 @@ jobs:
   generate-bridge:
     uses: ./.github/workflows/bridge.yml
     with:
-      use-cache: false
+      use-cache: ${{ inputs.use-cache }}
 
   build-rustdesk-ios:
     if: ${{ inputs.upload-artifact }}
@@ -36,7 +39,7 @@ jobs:
             }
     steps:
       - name: Export GitHub Actions cache environment variables
-        if: ${{ !inputs.upload-artifact }}
+        if: ${{ inputs.use-cache }}
         uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410 # v6
         with:
           script: |
@@ -69,7 +72,7 @@ jobs:
         uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2 # v11
         with:
           vcpkgGitCommitId: ${{ env.VCPKG_COMMIT_ID }}
-          doNotCache: ${{ inputs.upload-artifact }}
+          doNotCache: ${{ !inputs.use-cache }}
 
       - name: Install vcpkg dependencies
         run: |
